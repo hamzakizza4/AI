@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🕌 Islamic AI Assistant</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ===== General Styles ===== */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Inter', sans-serif; background: #f7f9fc; display: flex; height: 100vh; overflow: hidden; color: #333; transition: background 0.3s, color 0.3s;}
+  button { cursor: pointer; }
+
+  /* ===== Sidebar ===== */
+  .sidebar {
+    width: 260px;
+    background: #1a202c;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    padding: 25px 20px;
+    transition: all 0.3s;
+  }
+
+  .sidebar h2 {
+    font-size: 24px;
+    text-align: center;
+    margin-bottom: 30px;
+    font-weight: 600;
+  }
+
+  .sidebar button {
+    background: transparent;
+    border: none;
+    color: #cbd5e0;
+    padding: 12px 15px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    border-radius: 8px;
+    transition: background 0.3s, color 0.3s;
+    font-size: 16px;
+  }
+
+  .sidebar button:hover,
+  .sidebar button.active {
+    background: #2d3748;
+    color: #fff;
+  }
+
+  .sidebar button span {
+    margin-left: 10px;
+  }
+
+  /* Sidebar toggle button for mobile */
+  #sidebar-toggle {
+    display: none;
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    z-index: 1000;
+    background: #3182ce;
+    color: #fff;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 8px;
+  }
+
+  /* ===== Chat Area ===== */
+  .chat-container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: #edf2f7;
+    overflow: hidden;
+  }
+
+  .chat-header {
+    background: #fff;
+    padding: 18px 20px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .chat-messages {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .message {
+    max-width: 70%;
+    padding: 12px 16px;
+    margin-bottom: 15px;
+    border-radius: 12px;
+    line-height: 1.5;
+    word-wrap: break-word;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .user-message {
+    background: #3182ce;
+    color: #fff;
+    align-self: flex-end;
+    border-bottom-right-radius: 2px;
+  }
+
+  .ai-message {
+    background: #fff;
+    border: 1px solid #e2e8f0;
+    color: #1a202c;
+    align-self: flex-start;
+    border-bottom-left-radius: 2px;
+  }
+
+  /* Input */
+  .chat-input {
+    display: flex;
+    padding: 15px;
+    background: #fff;
+    border-top: 1px solid #e2e8f0;
+    gap: 5px;
+  }
+
+  .chat-input textarea {
+    flex: 1;
+    resize: none;
+    border-radius: 10px;
+    border: 1px solid #cbd5e0;
+    padding: 12px;
+    font-size: 16px;
+    outline: none;
+    transition: border 0.2s;
+  }
+
+  .chat-input textarea:focus { border-color: #3182ce; }
+
+  .chat-input button {
+    padding: 12px 20px;
+    background: #3182ce;
+    border: none;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 16px;
+    transition: background 0.3s;
+  }
+
+  .chat-input button:hover { background: #2b6cb0; }
+
+  .attach-btn {
+    padding: 12px 12px;
+    background: #718096;
+    border-radius: 10px;
+    color: #fff;
+    font-size: 16px;
+    border: none;
+    cursor: pointer;
+  }
+
+  .attach-btn:hover { background: #4a5568; }
+
+  /* Settings Panel */
+  .settings-panel { display: flex; flex-direction: column; gap: 15px; }
+  .settings-panel label { font-weight: 500; }
+
+  /* Fade in animation */
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px);} to { opacity:1; transform: translateY(0);} }
+
+  /* Dark mode */
+  body.dark-mode { background: #1a202c; color: #e2e8f0; }
+  body.dark-mode .chat-container { background: #2d3748; }
+  body.dark-mode .chat-header { background: #2d3748; color: #e2e8f0; border-bottom: 1px solid #4a5568; }
+  body.dark-mode .chat-input { background: #2d3748; border-top: 1px solid #4a5568; }
+  body.dark-mode .chat-input textarea { background: #1a202c; color: #e2e8f0; border: 1px solid #4a5568; }
+  body.dark-mode .chat-input button { background: #4a5568; }
+  body.dark-mode .attach-btn { background:#718096; }
+  body.dark-mode .ai-message { background: #4a5568; border-color: #718096; color: #e2e8f0; }
+
+  /* Mobile Responsiveness */
+  @media (max-width:768px){
+    body { flex-direction: column; }
+    .sidebar { 
+      position: fixed; 
+      left: -100%; 
+      top: 0; 
+      height: 100%; 
+      z-index: 999; 
+      transition: left 0.3s; 
+    }
+    .sidebar.show { left: 0; }
+    #sidebar-toggle { display: block; }
+    .chat-container { flex:1; margin-left:0; }
+  }
+</style>
+</head>
+<body>
+
+<button id="sidebar-toggle" onclick="toggleSidebar()">☰ Menu</button>
+
+<!-- Sidebar -->
+<div class="sidebar" id="sidebar">
+  <h2>🕌 Islamic AI</h2>
+  <button onclick="switchSection('new')" class="active">💬 <span>New Chat</span></button>
+  <button onclick="switchSection('saved')">💾 <span>Saved Answers</span></button>
+  <button onclick="switchSection('quran')">📖 <span>Qur’an Verses</span></button>
+  <button onclick="switchSection('hadith')">📝 <span>Hadith</span></button>
+  <button onclick="switchSection('settings')">⚙️ <span>Settings</span></button>
+</div>
+
+<!-- Chat Area -->
+<div class="chat-container">
+  <div class="chat-header" id="chat-header">Islamic AI Assistant</div>
+  <div class="chat-messages" id="chat-messages">
+    <p style="color:#718096;">Start a new chat by asking an Islamic question.</p>
+  </div>
+  <div class="chat-input" id="chat-input-area">
+    <textarea id="question" placeholder="Ask an Islamic question..."></textarea>
+    <button class="attach-btn" onclick="attachFile()">📎</button>
+    <button onclick="askAI()">Ask</button>
+    <input type="file" id="file-input" style="display:none;" onchange="handleFile(event)">
+  </div>
+</div>
+
+<script>
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('show');
+}
+
+// ===== Sidebar section switch =====
+function switchSection(section) {
+  document.querySelectorAll(".sidebar button").forEach(btn => btn.classList.remove("active"));
+  event.target.classList.add("active");
+
+  const header = document.getElementById("chat-header");
+  const messages = document.getElementById("chat-messages");
+  const inputArea = document.getElementById("chat-input-area");
+  messages.innerHTML = "";
+
+  if (section === "new") {
+    header.innerText = "Islamic AI Assistant";
+    messages.innerHTML = '<p style="color:#718096;">Start a new chat by asking an Islamic question.</p>';
+    inputArea.style.display = "flex";
+  } else if (section === "saved") {
+    header.innerText = "Saved Answers";
+    messages.innerHTML = "<p style='color:#718096;'>Here you will see your saved answers.</p>";
+    inputArea.style.display = "none";
+  } else if (section === "quran") {
+    header.innerText = "Qur’an Verses";
+    messages.innerHTML = "<p style='color:#718096;'>Explore Qur’an verses here.</p>";
+    inputArea.style.display = "none";
+  } else if (section === "hadith") {
+    header.innerText = "Hadith";
+    messages.innerHTML = "<p style='color:#718096;'>Browse Hadith collections here.</p>";
+    inputArea.style.display = "none";
+  } else if (section === "settings") {
+    header.innerText = "Settings";
+    messages.innerHTML = `
+      <div class="settings-panel">
+        <label><input type="checkbox" id="dark-mode-toggle"> Enable Dark Mode</label>
+        <label>Font Size: 
+          <select id="font-size-select">
+            <option value="14px">Small</option>
+            <option value="16px" selected>Medium</option>
+            <option value="18px">Large</option>
+          </select>
+        </label>
+      </div>
+    `;
+    inputArea.style.display = "none";
+    document.getElementById("dark-mode-toggle").addEventListener("change", e => {
+      document.body.classList.toggle("dark-mode", e.target.checked);
+    });
+    document.getElementById("font-size-select").addEventListener("change", e => {
+      document.body.style.fontSize = e.target.value;
+    });
+  }
+}
+
+// ===== Ask AI =====
+async function askAI() {
+  const question = document.getElementById("question").value;
+  if (!question.trim()) return;
+
+  const userMsg = document.createElement("div");
+  userMsg.className = "message user-message";
+  userMsg.innerText = question;
+  document.getElementById("chat-messages").appendChild(userMsg);
+
+  const chatMessages = document.getElementById("chat-messages");
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+
+  try {
+    const aiMsg = document.createElement("div");
+    aiMsg.className = "message ai-message"; 
+    aiMsg.innerText = "Typing...";
+    chatMessages.appendChild(aiMsg);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+
+    await new Promise(r => setTimeout(r, 700));
+    aiMsg.innerText = "This is a mock AI answer for: " + question; // Replace with backend
+  } catch (err) {
+    const aiMsg = document.createElement("div");
+    aiMsg.className = "message ai-message"; 
+    aiMsg.innerText = "Error connecting to AI server.";
+    chatMessages.appendChild(aiMsg);
+  }
+
+  document.getElementById("question").value = "";
+}
+
+// ===== Attach File =====
+function attachFile() {
+  document.getElementById("file-input").click();
+}
+
+function handleFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const msg = document.createElement("div");
+  msg.className = "message user-message";
+  msg.innerText = "📎 File attached: " + file.name;
+  document.getElementById("chat-messages").appendChild(msg);
+
+  const chatMessages = document.getElementById("chat-messages");
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+</script>
+
+</body>
+</html>
