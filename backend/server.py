@@ -1,4 +1,4 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Query
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -6,10 +6,11 @@ import os
 import logging
 from pathlib import Path
 from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from typing import List, Optional
 import uuid
 from datetime import datetime, timezone
-
+import httpx
+import math
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -25,46 +26,207 @@ app = FastAPI()
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
 
+# Models
+class PrayerTimesRequest(BaseModel):
+    city: str
+    country: str
+    method: int = 2  # ISNA method by default
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
+class PrayerTimesResponse(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    fajr: str
+    sunrise: str
+    dhuhr: str
+    asr: str
+    maghrib: str
+    isha: str
+    date: dict
+    hijri_date: dict
+
+class QiblaRequest(BaseModel):
+    latitude: float
+    longitude: float
+
+class QiblaResponse(BaseModel):
+    direction: float
+    latitude: float
+    longitude: float
+
+class TasbihCount(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
+    count: int
+    dhikr_type: str
     timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class TasbihCreate(BaseModel):
+    count: int
+    dhikr_type: str
 
-# Add your routes to the router instead of directly to app
+class Bookmark(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    surah_number: int
+    verse_number: int
+    surah_name: str
+    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+
+class BookmarkCreate(BaseModel):
+    surah_number: int
+    verse_number: int
+    surah_name: str
+
+# Routes
 @api_router.get("/")
 async def root():
-    return {"message": "Hello World"}
+    return {"message": "Islamic App API"}
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
+@api_router.post("/prayer-times", response_model=PrayerTimesResponse)
+async def get_prayer_times(request: PrayerTimesRequest):
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.get(
+                f"http://api.aladhan.com/v1/timingsByCity",
+                params={
+                    "city": request.city,
+                    "country": request.country,
+                    "method": request.method
+                }
+            )
+            data = response.json()
+            
+            if data.get("code") == 200:
+                timings = data["data"]["timings"]
+                date_data = data["data"]["date"]
+                
+                return PrayerTimesResponse(
+                    fajr=timings["Fajr"],
+                    sunrise=timings["Sunrise"],
+                    dhuhr=timings["Dhuhr"],
+                    asr=timings["Asr"],
+                    maghrib=timings["Maghrib"],
+                    isha=timings["Isha"],
+                    date=date_data["gregorian"],
+                    hijri_date=date_data["hijri"]
+                )
+            else:
+                raise HTTPException(status_code=400, detail="Failed to fetch prayer times")
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.post("/qibla", response_model=QiblaResponse)
+async def get_qibla_direction(request: QiblaRequest):
+    # Kaaba coordinates
+    kaaba_lat = 21.4225
+    kaaba_lon = 39.8262
     
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
+    # Calculate bearing using Haversine formula
+    lat1 = math.radians(request.latitude)
+    lat2 = math.radians(kaaba_lat)
+    diff_lon = math.radians(kaaba_lon - request.longitude)
+    
+    x = math.sin(diff_lon) * math.cos(lat2)
+    y = math.cos(lat1) * math.sin(lat2) - (math.sin(lat1) * math.cos(lat2) * math.cos(diff_lon))
+    
+    initial_bearing = math.atan2(x, y)
+    initial_bearing = math.degrees(initial_bearing)
+    compass_bearing = (initial_bearing + 360) % 360
+    
+    return QiblaResponse(
+        direction=round(compass_bearing, 2),
+        latitude=request.latitude,
+        longitude=request.longitude
+    )
+
+@api_router.get("/quran/chapters")
+async def get_quran_chapters():
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.get("https://api.quran.com/api/v4/chapters")
+            data = response.json()
+            return data
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.get("/quran/verses/{chapter_id}")
+async def get_quran_verses(
+    chapter_id: int,
+    translation: str = Query(default="131", description="Translation ID (131=English Sahih International)")
+):
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.get(
+                f"https://api.quran.com/api/v4/verses/by_chapter/{chapter_id}",
+                params={
+                    "words": "true",
+                    "translations": translation,
+                    "language": "en",
+                    "per_page": 286
+                }
+            )
+            data = response.json()
+            return data
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+@api_router.post("/tasbih", response_model=TasbihCount)
+async def save_tasbih(input: TasbihCreate):
+    tasbih_obj = TasbihCount(**input.model_dump())
+    doc = tasbih_obj.model_dump()
     doc['timestamp'] = doc['timestamp'].isoformat()
     
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+    await db.tasbih_counts.insert_one(doc)
+    return tasbih_obj
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+@api_router.get("/tasbih/history", response_model=List[TasbihCount])
+async def get_tasbih_history(limit: int = Query(default=50, le=100)):
+    counts = await db.tasbih_counts.find({}, {"_id": 0}).sort("timestamp", -1).to_list(limit)
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    for count in counts:
+        if isinstance(count['timestamp'], str):
+            count['timestamp'] = datetime.fromisoformat(count['timestamp'])
     
-    return status_checks
+    return counts
+
+@api_router.post("/bookmarks", response_model=Bookmark)
+async def create_bookmark(input: BookmarkCreate):
+    bookmark_obj = Bookmark(**input.model_dump())
+    doc = bookmark_obj.model_dump()
+    doc['timestamp'] = doc['timestamp'].isoformat()
+    
+    await db.bookmarks.insert_one(doc)
+    return bookmark_obj
+
+@api_router.get("/bookmarks", response_model=List[Bookmark])
+async def get_bookmarks():
+    bookmarks = await db.bookmarks.find({}, {"_id": 0}).sort("timestamp", -1).to_list(100)
+    
+    for bookmark in bookmarks:
+        if isinstance(bookmark['timestamp'], str):
+            bookmark['timestamp'] = datetime.fromisoformat(bookmark['timestamp'])
+    
+    return bookmarks
+
+@api_router.delete("/bookmarks/{bookmark_id}")
+async def delete_bookmark(bookmark_id: str):
+    result = await db.bookmarks.delete_one({"id": bookmark_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Bookmark not found")
+    return {"message": "Bookmark deleted"}
+
+@api_router.get("/hadith")
+async def get_random_hadith():
+    # Using hadith-api.com (free)
+    try:
+        async with httpx.AsyncClient() as client:
+            response = await client.get("https://random-hadith-generator.vercel.app/bukhari/")
+            data = response.json()
+            return data
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 # Include the router in the main app
 app.include_router(api_router)
