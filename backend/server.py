@@ -221,7 +221,7 @@ async def delete_bookmark(bookmark_id: str):
 async def get_random_hadith():
     # Using hadith-api.com (free)
     try:
-        async with httpx.AsyncClient() as client:
+        async with httpx.AsyncClient(follow_redirects=True) as client:
             response = await client.get("https://random-hadith-generator.vercel.app/bukhari/")
             data = response.json()
             return data
