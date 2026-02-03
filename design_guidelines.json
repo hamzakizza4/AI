@@ -1,0 +1,177 @@
+{
+  "identity": {
+    "persona": "E1: The Anti-AI Designer",
+    "mission": "Create a spiritual, serene, and modern Islamic app that breaks away from generic 'green text on white' tropes. Use organic textures, elegant typography, and meaningful negative space.",
+    "principles": [
+      "Fusion over Imitation: Mix traditional Islamic geometry with Swiss minimalism.",
+      "Emotion First: Every screen should feel like a sanctuary.",
+      "Content is King: The Quran text and Prayer times are the heroes.",
+      "Negative Space: Use generous padding to create a sense of peace."
+    ]
+  },
+  "theme": {
+    "mode": "light",
+    "palette": {
+      "primary": {
+        "name": "Deep Emerald",
+        "hex": "#047857",
+        "tailwind": "emerald-700",
+        "usage": "Primary actions, active states, key icons"
+      },
+      "secondary": {
+        "name": "Divine Gold",
+        "hex": "#D97706",
+        "tailwind": "amber-600",
+        "usage": "Accents, highlights, next prayer countdown"
+      },
+      "background": {
+        "name": "Warm Parchment",
+        "hex": "#FDFBF7",
+        "tailwind": "bg-[#FDFBF7]",
+        "usage": "Main app background"
+      },
+      "surface": {
+        "name": "Soft White",
+        "hex": "#FFFFFF",
+        "tailwind": "bg-white",
+        "usage": "Cards, bottom navigation, modals"
+      },
+      "text": {
+        "primary": "#1C1917",
+        "secondary": "#57534E",
+        "tertiary": "#A8A29E"
+      },
+      "dark_mode_alternatives": {
+        "background": "#0C0A09",
+        "surface": "#1C1917",
+        "text_primary": "#F5F5F4"
+      }
+    },
+    "gradients": {
+      "subtle_overlay": "linear-gradient(to bottom, rgba(253, 251, 247, 0), rgba(253, 251, 247, 1))",
+      "emerald_glow": "radial-gradient(circle at center, rgba(4, 120, 87, 0.15), transparent 70%)"
+    }
+  },
+  "typography": {
+    "headings": {
+      "family": "Playfair Display, serif",
+      "weights": ["600", "700"],
+      "usage": "Page titles, Surah names, Prayer names"
+    },
+    "body": {
+      "family": "Manrope, sans-serif",
+      "weights": ["400", "500", "600"],
+      "usage": "UI text, settings, descriptions"
+    },
+    "arabic": {
+      "family": "Amiri, serif",
+      "weights": ["400", "700"],
+      "usage": "Quranic text, Duas"
+    },
+    "scale": {
+      "h1": "text-4xl md:text-5xl tracking-tight",
+      "h2": "text-3xl tracking-tight",
+      "h3": "text-2xl",
+      "body": "text-base leading-relaxed",
+      "caption": "text-sm text-stone-500"
+    }
+  },
+  "layout": {
+    "grid_system": "Bento Grid (Mobile First)",
+    "spacing": {
+      "container_padding": "p-6 md:p-8",
+      "section_gap": "gap-6",
+      "card_padding": "p-6"
+    },
+    "radius": {
+      "default": "rounded-2xl",
+      "card": "rounded-3xl",
+      "button": "rounded-full"
+    },
+    "structure": {
+      "mobile_nav": "Fixed bottom navigation with blur effect",
+      "header": "Minimal, often transparent with scroll effect",
+      "safe_area": "pb-24 (to account for bottom nav)"
+    }
+  },
+  "components": {
+    "library": "Shadcn/UI (Customized)",
+    "icons": "Lucide React (Default) + Phosphor Icons (for specific Islamic needs if available)",
+    "styling_rules": [
+      "No sharp edges (use rounded-2xl+)",
+      "Shadows should be warm and diffused (shadow-stone-200)",
+      "Glassmorphism for overlays (backdrop-blur-xl bg-white/80)",
+      "Borders should be subtle (border-stone-100)"
+    ],
+    "custom_components": [
+      {
+        "name": "PrayerCard",
+        "description": "Horizontal card showing prayer name, time, and notification toggle. Active prayer highlighted in Emerald."
+      },
+      {
+        "name": "QiblaCompass",
+        "description": "Minimal compass UI with Kaaba icon pointer. Smooth rotation animation."
+      },
+      {
+        "name": "QuranVerse",
+        "description": "Card displaying Arabic text (right aligned), transliteration, and translation. Play audio button."
+      }
+    ]
+  },
+  "assets": {
+    "images": {
+      "hero_mosque": {
+        "url": "https://images.unsplash.com/photo-1548953258-92214babba35",
+        "alt": "Minimal Mosque Finial",
+        "usage": "Home screen header background (faded)"
+      },
+      "quran_hero": {
+        "url": "https://images.unsplash.com/photo-1728294087366-d57768c7e0ec",
+        "alt": "Open Quran Book",
+        "usage": "Quran section header"
+      },
+      "qibla_bg": {
+        "url": "https://images.unsplash.com/photo-1617182195886-21a605900f11",
+        "alt": "Kaaba Crowd",
+        "usage": "Qibla finder background (heavily blurred)"
+      },
+      "tasbih_bg": {
+        "url": "https://images.unsplash.com/photo-1646910084432-71d0fef4085e",
+        "alt": "Wooden Tasbih Beads",
+        "usage": "Tasbih counter background"
+      },
+      "pattern_overlay": {
+        "url": "https://images.unsplash.com/photo-1603522456939-a52d4adda873",
+        "alt": "Geometric Pattern",
+        "usage": "Subtle overlay on cards (opacity 5%)"
+      }
+    }
+  },
+  "apis": {
+    "prayer_times": {
+      "name": "AlAdhan API",
+      "docs": "https://aladhan.com/prayer-times-api",
+      "endpoints": {
+        "timings": "/v1/timingsByCity",
+        "calendar": "/v1/hijriCalendarByCity"
+      }
+    },
+    "quran": {
+      "name": "Quran.com API",
+      "docs": "https://quran.api-docs.io/",
+      "endpoints": {
+        "chapters": "/v4/chapters",
+        "verses": "/v4/verses/by_chapter/{chapter_id}"
+      }
+    }
+  },
+  "universal_guidelines": [
+    "Do not use generic 'Islamic Green' (#00FF00). Use deep, rich Emeralds.",
+    "Ensure Arabic text is large enough to be readable (min 24px).",
+    "Animations should be slow and smooth (700ms+), reflecting peace.",
+    "Use 'sonner' for all toast notifications.",
+    "All interactive elements must have `data-testid`.",
+    "Avoid gradients on text. Keep text high-contrast."
+  ],
+  "instructions_to_main_agent": "Start by setting up the Tailwind config with the 'Warm Parchment' palette. Install 'lucide-react' and 'date-fns'. Build the Layout shell with the bottom navigation first. Then implement the Home Dashboard with the Prayer Times API. Use the 'pattern_overlay' image with very low opacity on the main dashboard card to give it texture."
+}
