@@ -10,38 +10,5 @@ body {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     background-color: #FDFBF7;
-}
-
-@layer base {
-    :root {
-        --background: 0 0% 100%;
-        --foreground: 24 10% 10%;
-        --card: 0 0% 100%;
-        --card-foreground: 24 10% 10%;
-        --popover: 0 0% 100%;
-        --popover-foreground: 24 10% 10%;
-        --primary: 160 84% 24%;
-        --primary-foreground: 0 0% 98%;
-        --secondary: 36 100% 44%;
-        --secondary-foreground: 0 0% 98%;
-        --muted: 30 9% 90%;
-        --muted-foreground: 30 4% 46%;
-        --accent: 30 9% 90%;
-        --accent-foreground: 24 10% 10%;
-        --destructive: 0 84% 60%;
-        --destructive-foreground: 0 0% 98%;
-        --border: 30 6% 89%;
-        --input: 30 6% 89%;
-        --ring: 160 84% 24%;
-        --radius: 1rem;
-    }
-}
-
-@layer base {
-    * {
-        @apply border-border;
-    }
-    body {
-        @apply bg-parchment text-stone-900;
-    }
+    color: #1C1917;
 }
