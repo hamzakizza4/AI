@@ -3,7 +3,7 @@ import { MapPin, Bell, Info } from 'lucide-react';
 import { toast } from 'sonner';
 
 const SettingsPage = () => {
-  const [city, setCity] = useState('Mecca');
+  const [city, setCity] = useState('Makkah');
   const [country, setCountry] = useState('Saudi Arabia');
   const [notificationsEnabled, setNotificationsEnabled] = useState(false);
 
