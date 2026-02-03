@@ -44,9 +44,9 @@ const QiblaPage = () => {
           console.error('Error getting location:', error);
           setPermissionDenied(true);
           setLoading(false);
-          // Use default location (Mecca)
+          // Use default location (Makkah)
           calculateQibla(21.4225, 39.8262);
-          toast.error('Location permission denied. Using Mecca as default.');
+          toast.error('Location permission denied. Using Makkah as default.');
         }
       );
     } else {
