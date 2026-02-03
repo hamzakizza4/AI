@@ -168,6 +168,15 @@ async def get_quran_verses(
                 }
             )
             data = response.json()
+            
+            # Process verses to add text_uthmani from words
+            if data.get("verses"):
+                for verse in data["verses"]:
+                    if "words" in verse:
+                        # Concatenate all word texts to form the complete Arabic text
+                        arabic_text = " ".join([word.get("text", "") for word in verse["words"] if word.get("char_type_name") == "word"])
+                        verse["text_uthmani"] = arabic_text
+            
             return data
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
