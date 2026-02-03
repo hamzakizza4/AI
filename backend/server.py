@@ -157,27 +157,39 @@ async def get_quran_verses(
     translation: str = Query(default="131", description="Translation ID (131=English Sahih International)")
 ):
     try:
-        async with httpx.AsyncClient(follow_redirects=True) as client:
-            response = await client.get(
-                f"https://api.quran.com/api/v4/verses/by_chapter/{chapter_id}",
+        async with httpx.AsyncClient(follow_redirects=True, timeout=30.0) as client:
+            # Fetch verses with text
+            verses_response = await client.get(
+                f"https://api.quran.com/api/v4/quran/verses/uthmani",
                 params={
-                    "words": "true",
-                    "translations": translation,
-                    "language": "en",
-                    "per_page": 286
+                    "chapter_number": chapter_id
                 }
             )
-            data = response.json()
+            verses_data = verses_response.json()
             
-            # Process verses to add text_uthmani from words
-            if data.get("verses"):
-                for verse in data["verses"]:
-                    if "words" in verse:
-                        # Concatenate all word texts to form the complete Arabic text
-                        arabic_text = " ".join([word.get("text", "") for word in verse["words"] if word.get("char_type_name") == "word"])
-                        verse["text_uthmani"] = arabic_text
+            # Fetch translations
+            translations_response = await client.get(
+                f"https://api.quran.com/api/v4/quran/translations/{translation}",
+                params={
+                    "chapter_number": chapter_id
+                }
+            )
+            translations_data = translations_response.json()
             
-            return data
+            # Combine both responses
+            verses = []
+            if verses_data.get("verses") and translations_data.get("translations"):
+                for i, verse in enumerate(verses_data["verses"]):
+                    translation_text = translations_data["translations"][i] if i < len(translations_data["translations"]) else {}
+                    verses.append({
+                        "id": verse.get("id"),
+                        "verse_number": verse.get("verse_number"),
+                        "verse_key": verse.get("verse_key"),
+                        "text_uthmani": verse.get("text_uthmani", ""),
+                        "translations": [{"text": translation_text.get("text", "")}] if translation_text.get("text") else []
+                    })
+            
+            return {"verses": verses}
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 
