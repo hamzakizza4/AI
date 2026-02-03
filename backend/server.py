@@ -87,9 +87,9 @@ async def root():
 @api_router.post("/prayer-times", response_model=PrayerTimesResponse)
 async def get_prayer_times(request: PrayerTimesRequest):
     try:
-        async with httpx.AsyncClient() as client:
+        async with httpx.AsyncClient(follow_redirects=True) as client:
             response = await client.get(
-                f"http://api.aladhan.com/v1/timingsByCity",
+                f"https://api.aladhan.com/v1/timingsByCity",
                 params={
                     "city": request.city,
                     "country": request.country,
