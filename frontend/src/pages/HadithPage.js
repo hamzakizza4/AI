@@ -75,7 +75,7 @@ const HadithPage = () => {
             </div>
             <div className="flex items-center justify-between text-sm">
               <span className="text-stone-600">Chapter</span>
-              <span className="font-semibold text-stone-900">{hadith.chapter.chapterEnglish}</span>
+              <span className="font-semibold text-stone-900">{hadith.chapterName}</span>
             </div>
             <div className="flex items-center justify-between text-sm">
               <span className="text-stone-600">Reference</span>
