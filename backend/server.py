@@ -144,7 +144,7 @@ async def get_qibla_direction(request: QiblaRequest):
 @api_router.get("/quran/chapters")
 async def get_quran_chapters():
     try:
-        async with httpx.AsyncClient() as client:
+        async with httpx.AsyncClient(follow_redirects=True) as client:
             response = await client.get("https://api.quran.com/api/v4/chapters")
             data = response.json()
             return data
@@ -157,7 +157,7 @@ async def get_quran_verses(
     translation: str = Query(default="131", description="Translation ID (131=English Sahih International)")
 ):
     try:
-        async with httpx.AsyncClient() as client:
+        async with httpx.AsyncClient(follow_redirects=True) as client:
             response = await client.get(
                 f"https://api.quran.com/api/v4/verses/by_chapter/{chapter_id}",
                 params={
