@@ -9,7 +9,7 @@ const API = `${BACKEND_URL}/api`;
 const HomePage = () => {
   const [prayerTimes, setPrayerTimes] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [location, setLocation] = useState({ city: 'Mecca', country: 'Saudi Arabia' });
+  const [location, setLocation] = useState({ city: 'Makkah', country: 'Saudi Arabia' });
   const [nextPrayer, setNextPrayer] = useState(null);
   const [timeUntilNext, setTimeUntilNext] = useState('');
 
