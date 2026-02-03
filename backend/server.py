@@ -158,36 +158,43 @@ async def get_quran_verses(
 ):
     try:
         async with httpx.AsyncClient(follow_redirects=True, timeout=30.0) as client:
-            # Fetch verses with text
+            # Fetch verses with Arabic text
             verses_response = await client.get(
-                f"https://api.quran.com/api/v4/quran/verses/uthmani",
+                f"https://api.quran.com/api/v4/verses/by_chapter/{chapter_id}",
                 params={
-                    "chapter_number": chapter_id
+                    "language": "en",
+                    "words": "false",
+                    "fields": "text_uthmani"
                 }
             )
             verses_data = verses_response.json()
             
-            # Fetch translations
+            # Fetch translations separately
             translations_response = await client.get(
-                f"https://api.quran.com/api/v4/quran/translations/{translation}",
+                f"https://api.quran.com/api/v4/verses/by_chapter/{chapter_id}",
                 params={
-                    "chapter_number": chapter_id
+                    "language": "en",
+                    "words": "false",
+                    "translations": translation
                 }
             )
             translations_data = translations_response.json()
             
             # Combine both responses
             verses = []
-            if verses_data.get("verses") and translations_data.get("translations"):
-                for i, verse in enumerate(verses_data["verses"]):
-                    translation_text = translations_data["translations"][i] if i < len(translations_data["translations"]) else {}
-                    verses.append({
+            if verses_data.get("verses") and translations_data.get("verses"):
+                for i in range(len(verses_data["verses"])):
+                    verse = verses_data["verses"][i]
+                    translation_verse = translations_data["verses"][i] if i < len(translations_data["verses"]) else {}
+                    
+                    combined_verse = {
                         "id": verse.get("id"),
                         "verse_number": verse.get("verse_number"),
                         "verse_key": verse.get("verse_key"),
                         "text_uthmani": verse.get("text_uthmani", ""),
-                        "translations": [{"text": translation_text.get("text", "")}] if translation_text.get("text") else []
-                    })
+                        "translations": translation_verse.get("translations", [])
+                    }
+                    verses.append(combined_verse)
             
             return {"verses": verses}
     except Exception as e:
