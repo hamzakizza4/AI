@@ -154,45 +154,41 @@ async def get_quran_chapters():
 @api_router.get("/quran/verses/{chapter_id}")
 async def get_quran_verses(
     chapter_id: int,
-    translation: str = Query(default="131", description="Translation ID (131=English Sahih International)")
+    translation: str = Query(default="20", description="Translation resource ID (20=Saheeh International)")
 ):
     try:
         async with httpx.AsyncClient(follow_redirects=True, timeout=30.0) as client:
             # Fetch verses with Arabic text
             verses_response = await client.get(
-                f"https://api.quran.com/api/v4/verses/by_chapter/{chapter_id}",
+                f"https://api.quran.com/api/v4/quran/verses/uthmani",
                 params={
-                    "language": "en",
-                    "words": "false",
-                    "fields": "text_uthmani"
+                    "chapter_number": chapter_id
                 }
             )
             verses_data = verses_response.json()
             
-            # Fetch translations separately
+            # Fetch translations
             translations_response = await client.get(
-                f"https://api.quran.com/api/v4/verses/by_chapter/{chapter_id}",
+                f"https://api.quran.com/api/v4/quran/translations/{translation}",
                 params={
-                    "language": "en",
-                    "words": "false",
-                    "translations": translation
+                    "chapter_number": chapter_id
                 }
             )
             translations_data = translations_response.json()
             
             # Combine both responses
             verses = []
-            if verses_data.get("verses") and translations_data.get("verses"):
+            if verses_data.get("verses") and translations_data.get("translations"):
                 for i in range(len(verses_data["verses"])):
                     verse = verses_data["verses"][i]
-                    translation_verse = translations_data["verses"][i] if i < len(translations_data["verses"]) else {}
+                    translation_item = translations_data["translations"][i] if i < len(translations_data["translations"]) else {}
                     
                     combined_verse = {
                         "id": verse.get("id"),
-                        "verse_number": verse.get("verse_number"),
+                        "verse_number": i + 1,
                         "verse_key": verse.get("verse_key"),
                         "text_uthmani": verse.get("text_uthmani", ""),
-                        "translations": translation_verse.get("translations", [])
+                        "translations": [{"text": translation_item.get("text", "")}] if translation_item.get("text") else []
                     }
                     verses.append(combined_verse)
             
